@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Papież Chaos – Barka Mode</title>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: black;
+        animation: flash 0.25s infinite, spin 10s infinite linear;
+        transform-origin: center;
+    }
+
+    @keyframes flash {
+        0% { background: black; }
+        50% { background: white; }
+        100% { background: black; }
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .pope {
+        position: absolute;
+        width: 130px;
+        animation: dance 0.35s infinite alternate;
+        filter: drop-shadow(0 0 10px white);
+    }
+
+    @keyframes dance {
+        0% { transform: rotate(-12deg) scale(1); }
+        100% { transform: rotate(12deg) scale(1.15); }
+    }
+</style>
+</head>
+
+<body>
+
+<script>
+
+// 👑 REALNE ZDJĘCIE (TO KTÓRE PODAŁEŚ)
+const popeImg = "https://akademiabialska.pl/thumb/PFBsQKSIDKTYmPBEbBig9PRxbeTJHJFB1RCAPOgtMa3gJUA8nOC9ZMyQ5CBMOEXUHGgomNEYNGjxIIwEiDAokKRVSCic8GhU8FDQMEw4oNzEOGyonWSJeOEggAmxPTDczA1xBeGkZFygLJQYFDyEFMQZXKTZScxl7FiIBJAYNJQUGXUF4aUFUanY5BhwNb2B6HxVhahchVD4DDwcqQVRgdk1aDCw_ARkqODAVUFBvND0YCiAnQTRSNhQpTGJBHTggChtZYCgLTnFkLVRAU28n/jan_pawel_ii.jpg";
+
+function createPope() {
+    const img = document.createElement("img");
+    img.src = popeImg;
+    img.className = "pope";
+
+    // fallback jeśli hosting padnie
+    img.onerror = () => {
+        img.src = "https://upload.wikimedia.org/wikipedia/commons/8/8a/Jan_Pawe%C5%82_II_2.jpg";
+    };
+
+    img.style.left = Math.random() * window.innerWidth + "px";
+    img.style.top = Math.random() * window.innerHeight + "px";
+
+    document.body.appendChild(img);
+
+    let dx = (Math.random() - 0.5) * 7;
+    let dy = (Math.random() - 0.5) * 7;
+
+    setInterval(() => {
+        let x = parseFloat(img.style.left);
+        let y = parseFloat(img.style.top);
+
+        x += dx;
+        y += dy;
+
+        if (x < 0 || x > window.innerWidth - 130) dx *= -1;
+        if (y < 0 || y > window.innerHeight - 130) dy *= -1;
+
+        img.style.left = x + "px";
+        img.style.top = y + "px";
+    }, 20);
+}
+
+// 🎵 BARKA-LIKE (POPRAWIONA MELODIA – HYMNICZNA, 3/4)
+function playBarkaStyle() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+
+    // bardziej „pielgrzymkowy” układ melodii
+    const melody = [
+        261, 261, 329,
+        392, 392, 329,
+        293, 329, 261,
+        261, 293, 329,
+        392
+    ];
+
+    let i = 0;
+
+    setInterval(() => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.value = melody[i % melody.length];
+
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+
+        i++;
+    }, 500);
+}
+
+// 🪟 OKNA Z OBRAZKIEM
+function openWindow() {
+    const w = 260;
+    const h = 260;
+
+    const x = Math.random() * screen.width;
+    const y = Math.random() * screen.height;
+
+    const win = window.open("", "", `width=${w},height=${h},left=${x},top=${y}`);
+
+    if (!win) return;
+
+    win.document.write(`
+        <body style="margin:0;background:black;display:flex;justify-content:center;align-items:center;">
+            <img src="${popeImg}" style="width:100%">
+        </body>
+    `);
+}
+
+function start() {
+    for (let i = 0; i < 25; i++) createPope();
+
+    playBarkaStyle();
+
+    setInterval(() => {
+        for (let i = 0; i < 2; i++) openWindow();
+    }, 1500);
+}
+
+window.onload = start;
+
+</script>
+
+</body>
+</html>
